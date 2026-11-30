@@ -1,22 +1,13 @@
 package src;
 
-public class Point {
-    private float x;
-    private float y;
-    private float z;
+public class Point extends Matrix {
 
     public Point(float x, float y, float z) {
-        this.x = x;
-        this.y = y;
-        this.z = z;
+        super(1, 3);
+
+        // (x, y, z)
+        set(0, 0, x);
+        set(1, 0, y);
+        set(2, 0, z);
     }
-
-    public float getX() { return x; }
-    public void setX(float x) { this.x = x; }
-
-    public float getY() { return y; }
-    public void setY(float y) { this.y = y; }
-
-    public float getZ() { return z; }
-    public void setZ(float z) { this.z = z; }
 }

@@ -27,3 +27,12 @@ I mentioned in the last entry that I wanted to implement Strassen's algorithm. I
 Firstly, I implemented a split function which splits a matrix A into two submatrices. The caller can choose whether that split is lengthwise or widthwise, and the index it happens at. This function will save a lot of time when I actually implement Strassen's algorithm, since some of the steps involve splitting a matrix into submatrices.
 
 Secondly, I implemented tests for the MatrixOperator class. Specifically, there are tests for addition, subtraction, appending, splitting, and (standard) multiplying. These are nice to have because it means I can verify that the functions actually work correctly. Subsequently, I shouldn't run into as many unexpected bugs later down the line.
+
+
+Entry 4 - 11/30
+
+Today I finished the strassenMultiply method in the MatrixOperator class, which multiplies two matrices using Strassen's algorithm. I wrote some tests which I used to verify that the algorithm works correctly.
+
+I also made some design changes, such as having matrices store float values rather than integer values and having the Point class extend the Matrix class (since a point can be thought of as a 1x3 matrix).
+
+My next goal is to use what I've written so far to display a cube on screen. I'm planning on using the BufferedImage class to do this.
