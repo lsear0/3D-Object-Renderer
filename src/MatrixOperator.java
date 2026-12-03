@@ -1,6 +1,7 @@
 package src;
 
 public class MatrixOperator {
+    
     public MatrixOperator() {};
 
     public Matrix add(Matrix a, Matrix b) {
@@ -39,7 +40,7 @@ public class MatrixOperator {
         return difference;
     }
 
-    // naive O(n^3) approach
+    // Naive O(n^3) approach
     public Matrix multiply(Matrix a, Matrix b) {
         // reject invalid inputs
         if (a.width() != b.length()) {

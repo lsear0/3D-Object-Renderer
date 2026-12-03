@@ -33,6 +33,17 @@ Entry 4 - 11/30
 
 Today I finished the strassenMultiply method in the MatrixOperator class, which multiplies two matrices using Strassen's algorithm. I wrote some tests which I used to verify that the algorithm works correctly.
 
-I also made some design changes, such as having matrices store float values rather than integer values and having the Point class extend the Matrix class (since a point can be thought of as a 1x3 matrix).
+I also wrote the strassenSplit helper function which is an offshoot of the split function that (1) splits a matrix in two equally-sized submatrices by default and (2) pads any extra space with zeroes.
+
+On top of that, I made some design changes, such as having matrices store float values rather than integer values and having the Point class extend the Matrix class (since a point can be thought of as a 1x3 matrix).
 
 My next goal is to use what I've written so far to display a cube on screen. I'm planning on using the BufferedImage class to do this.
+
+
+Entry 5 - 12/2
+
+Today I implemented most of the 3D engine that will actually render objects on screen. It works by drawing individual triangles in a mesh, which is done by drawing three lines. I implemented Bresenham's line algorithm to draw each line, though I haven't properly tested it yet.
+
+Before drawing each triangle, a copy of it is made and multiplied by a projection matrix (which is where strassenMultiply comes in handy). The projection matrix essentially just takes a point and converts its location in 3D space into its location in 2D space. If you do this with every point, you'll get a 2D image that looks like a 3D image.
+
+My next goal is to finish the 3D engine implementation and render a rotating cube on screen.

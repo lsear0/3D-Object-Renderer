@@ -2,7 +2,7 @@ package src;
 import java.util.List;
 
 public class Mesh {
-    private List<Triangle> list;
+    protected List<Triangle> list;
 
     public Mesh() {}
 
