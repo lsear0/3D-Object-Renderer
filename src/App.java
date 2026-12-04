@@ -8,7 +8,7 @@ import java.util.List;
 import javax.swing.JFrame;
 
 public class App extends Canvas implements Runnable {
-    private final int pixelScale = 4;
+    private final int pixelScale = 1;
     private final int color = 0xFFFFFF;
 
     private final int windowWidth = 600;
@@ -84,9 +84,21 @@ public class App extends Canvas implements Runnable {
             Triangle triangle = list.get(i);
 
             Triangle projectedTriangle = new Triangle(null, null, null);
-            projectedTriangle.setP1((Point) op.strassenMultiply(triangle.getP1(), projectionMatrix));
-            projectedTriangle.setP2((Point) op.strassenMultiply(triangle.getP2(), projectionMatrix));
-            projectedTriangle.setP3((Point) op.strassenMultiply(triangle.getP3(), projectionMatrix));
+
+            projectedTriangle.setP1(op.strassenMultiply(triangle.getP1(), projectionMatrix));
+            projectedTriangle.getP1().divideByW();
+            projectedTriangle.getP1().add(1.0f, 1.0f);
+            projectedTriangle.getP1().multiply(0.5f * (float) windowWidth, 0.5f * (float) windowHeight);
+
+            projectedTriangle.setP2(op.strassenMultiply(triangle.getP2(), projectionMatrix));
+            projectedTriangle.getP2().divideByW();
+            projectedTriangle.getP2().add(1.0f, 1.0f);
+            projectedTriangle.getP2().multiply(0.5f * (float) windowWidth, 0.5f * (float) windowHeight);
+
+            projectedTriangle.setP3(op.strassenMultiply(triangle.getP3(), projectionMatrix));
+            projectedTriangle.getP3().divideByW();
+            projectedTriangle.getP3().add(1.0f, 1.0f);
+            projectedTriangle.getP3().multiply(0.5f * (float) windowWidth, 0.5f * (float) windowHeight);
 
             drawTriangle(projectedTriangle);
         }

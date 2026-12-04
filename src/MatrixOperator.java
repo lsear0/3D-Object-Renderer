@@ -83,7 +83,7 @@ public class MatrixOperator {
         Matrix a22 = strassenSplit(strassenSplit(a, true)[1], false)[1]; // lower right quadrant
         
         Matrix b11 = strassenSplit(strassenSplit(b, true)[0], false)[0]; // upper left quadrant
-        Matrix b12 = strassenSplit(strassenSplit(b, true)[0], false)[1]; // upper rigth quadrant
+        Matrix b12 = strassenSplit(strassenSplit(b, true)[0], false)[1]; // upper right quadrant
         Matrix b21 = strassenSplit(strassenSplit(b, true)[1], false)[0]; // lower left quadrant
         Matrix b22 = strassenSplit(strassenSplit(b, true)[1], false)[1]; // lower right quadrant
 

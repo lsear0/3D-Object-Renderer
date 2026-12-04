@@ -47,3 +47,16 @@ Today I implemented most of the 3D engine that will actually render objects on s
 Before drawing each triangle, a copy of it is made and multiplied by a projection matrix (which is where strassenMultiply comes in handy). The projection matrix essentially just takes a point and converts its location in 3D space into its location in 2D space. If you do this with every point, you'll get a 2D image that looks like a 3D image.
 
 My next goal is to finish the 3D engine implementation and render a rotating cube on screen.
+
+
+Entry 6 - 12/4
+
+Today I continued implementing the 3D engine. I also added three helper methods to the Point class:
+
+1. divideByW() - This divides the x, y, and z coordinates by a hidden fourth coordinate, w. This is something that needs to be done to every point being projected on screen. Long story short, it allows depth to be displayed properly.
+
+2. multiply(float xMult, float yMult) - This multiplies the x and y coordinates by xMult and yMult, respectively. This is done to scale objects to fill the screen. For example, a cube's vertices may have x, y, and z coordinates all between 0 and 1. If we drew this cube object on screen directly, it would only occupy a few pixels in the top left corner. Multiplying by the screen's width and height allow the object to scale into view.
+
+3. add(float xAdd, float yAdd) - This is similar to the multiply method, but it adds values rather than multiplying by them. The x and y coordinates of every point are increased by 1 before they are multiplied. This is done to ensure every point's x and y coordinates are positive, which is required before they are drawn on screen.
+
+Tomorrow I'm hoping to finish the entire 3D engine implementation.
