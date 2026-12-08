@@ -53,7 +53,7 @@ public class MatrixOperator {
         // multiply matrices
         for (int i = 0; i < product.length(); i++) {
             for (int j = 0; j < product.width(); j++) {
-                int val = 0;
+                float val = 0;
                 for (int k = 0; k < a.width(); k++) {
                     val += a.get(k, i) * b.get(j, k);
                 }

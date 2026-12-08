@@ -25,5 +25,9 @@ public class Cube extends Mesh {
         list.add(new Triangle(p6, p4, p2));
         list.add(new Triangle(p5, p7, p8));
         list.add(new Triangle(p5, p8, p6));
+        list.add(new Triangle(p1, p5, p6));
+        list.add(new Triangle(p1, p6, p2));
+        list.add(new Triangle(p3, p4, p8));
+        list.add(new Triangle(p3, p8, p7));
     }
 }

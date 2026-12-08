@@ -60,10 +60,29 @@ public class App extends Canvas implements Runnable {
     }
 
     private void renderScene(int elapsedTime) {
+        // rotation matrices
+        float theta = elapsedTime / 1000f;
+
+        Matrix zRotation = new Matrix(4, 4);
+        zRotation.set(0, 0, (float) Math.cos(theta));
+        zRotation.set(1, 0, (float) Math.sin(theta));
+        zRotation.set(0, 1, (float) -Math.sin(theta));
+        zRotation.set(1, 1, (float) Math.cos(theta));
+        zRotation.set(2, 2, 1.0f);
+        zRotation.set(3, 3, 1.0f);
+
+        Matrix xRotation = new Matrix(4, 4);
+        xRotation.set(0, 0, 1.0f);
+        xRotation.set(1, 1, (float) Math.cos(theta* 0.5f));
+        xRotation.set(2, 1, (float) Math.sin(theta * 0.5f));
+        xRotation.set(1, 2, (float) -Math.sin(theta * 0.5f));
+        xRotation.set(2, 2, (float) Math.cos(theta * 0.5f));
+        xRotation.set(3, 3, 1.0f);
+
         float fNear = 0.1f;
         float fFar = 1000.0f;
         float fFov = 90.0f;
-        float fFovRad = 1.0f / (float) Math.tan(fFov * 360.0f * Math.PI);
+        float fFovRad = 1.0f / (float) Math.tan(fFov * 0.5f / 180.0f * Math.PI);
         float fAspectRatio = (float) renderHeight / (float) renderWidth;
 
         // projection matrix
@@ -73,7 +92,7 @@ public class App extends Canvas implements Runnable {
         projectionMatrix.set(2, 2, fFar / (fFar - fNear));
         projectionMatrix.set(2, 3, (-fFar * fNear) / (fFar - fNear));
         projectionMatrix.set(3, 2, 1.0f);
-        projectionMatrix.set(3, 3, 0f);
+        projectionMatrix.set(3, 3, 0.0f);
 
         MatrixOperator op = new MatrixOperator();
 
@@ -83,22 +102,41 @@ public class App extends Canvas implements Runnable {
         for (int i = 0; i < list.size(); i++) {
             Triangle triangle = list.get(i);
 
+            // Rotation
+            Triangle rotatedTriangle = new Triangle(null, null, null);
+
+            rotatedTriangle.setP1(op.multiply(triangle.getP1(), zRotation));
+            rotatedTriangle.setP2(op.multiply(triangle.getP2(), zRotation));
+            rotatedTriangle.setP3(op.multiply(triangle.getP3(), zRotation));
+
+            rotatedTriangle.setP1(op.multiply(rotatedTriangle.getP1(), xRotation));
+            rotatedTriangle.setP2(op.multiply(rotatedTriangle.getP2(), xRotation));
+            rotatedTriangle.setP3(op.multiply(rotatedTriangle.getP3(), xRotation));
+
+
+            // Translation
+            rotatedTriangle.getP1().set(2, 0, rotatedTriangle.getP1().getZ() + 2.0f);
+            rotatedTriangle.getP2().set(2, 0, rotatedTriangle.getP2().getZ() + 2.0f);
+            rotatedTriangle.getP3().set(2, 0, rotatedTriangle.getP3().getZ() + 2.0f);
+
+
+            // Projection
             Triangle projectedTriangle = new Triangle(null, null, null);
 
-            projectedTriangle.setP1(op.strassenMultiply(triangle.getP1(), projectionMatrix));
+            projectedTriangle.setP1(op.multiply(rotatedTriangle.getP1(), projectionMatrix));
             projectedTriangle.getP1().divideByW();
             projectedTriangle.getP1().add(1.0f, 1.0f);
-            projectedTriangle.getP1().multiply(0.5f * (float) windowWidth, 0.5f * (float) windowHeight);
+            projectedTriangle.getP1().multiply(0.5f * (float) renderWidth, 0.5f * (float) renderHeight);
 
-            projectedTriangle.setP2(op.strassenMultiply(triangle.getP2(), projectionMatrix));
+            projectedTriangle.setP2(op.multiply(rotatedTriangle.getP2(), projectionMatrix));
             projectedTriangle.getP2().divideByW();
             projectedTriangle.getP2().add(1.0f, 1.0f);
-            projectedTriangle.getP2().multiply(0.5f * (float) windowWidth, 0.5f * (float) windowHeight);
+            projectedTriangle.getP2().multiply(0.5f * (float) renderWidth, 0.5f * (float) renderHeight);
 
-            projectedTriangle.setP3(op.strassenMultiply(triangle.getP3(), projectionMatrix));
+            projectedTriangle.setP3(op.multiply(rotatedTriangle.getP3(), projectionMatrix));
             projectedTriangle.getP3().divideByW();
             projectedTriangle.getP3().add(1.0f, 1.0f);
-            projectedTriangle.getP3().multiply(0.5f * (float) windowWidth, 0.5f * (float) windowHeight);
+            projectedTriangle.getP3().multiply(0.5f * (float) renderWidth, 0.5f * (float) renderHeight);
 
             drawTriangle(projectedTriangle);
         }
@@ -123,8 +161,14 @@ public class App extends Canvas implements Runnable {
         int sy = y1 < y2 ? 1 : -1; // direction from y1 to y2
         int err = dx - dy;
 
-        while (x1 != x2 || y1 != y2) {
-            pixels[y1 * renderWidth + x1] = color;
+        while (true) {
+            if (x1 >= 0 && x1 < renderWidth && y1 >= 0 && y1 < renderHeight) {
+                pixels[y1 * renderWidth + x1] = color;
+            }
+            if (x1 == x2 && y1 == y2) {
+                break;
+            }
+
             int e2 = 2 * err;
             if (e2 > -dy) {
                 err -= dy;
@@ -135,7 +179,6 @@ public class App extends Canvas implements Runnable {
                 y1 += sy;
             }
         }
-        pixels[y2 * renderWidth + x2] = color; // fill last pixel
     }
 
     public static void main(String[] args) {

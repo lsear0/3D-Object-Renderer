@@ -10,6 +10,7 @@ public class Point extends Matrix {
         set(0, 0, x);
         set(1, 0, y);
         set(2, 0, z);
+        set(3, 0, 1);
     }
 
     public float getX() { return get(0, 0); }
@@ -21,8 +22,8 @@ public class Point extends Matrix {
     public void divideByW() {
         if (getW() != 0.0f) {
             set(0, 0, getX() / getW());
-            set(1, 0, getX() / getW());
-            set(2, 0, getX() / getW());
+            set(1, 0, getY() / getW());
+            set(2, 0, getZ() / getW());
         }
     }
 

@@ -60,3 +60,10 @@ Today I continued implementing the 3D engine. I also added three helper methods 
 3. add(float xAdd, float yAdd) - This is similar to the multiply method, but it adds values rather than multiplying by them. The x and y coordinates of every point are increased by 1 before they are multiplied. This is done to ensure every point's x and y coordinates are positive, which is required before they are drawn on screen.
 
 Tomorrow I'm hoping to finish the entire 3D engine implementation.
+
+
+Entry 7 - 12/8
+
+I finally have a 3D rotating cube on screen! I spent today mostly fixing bugs with the program (of which there were many). The only major remaining bug is an unknown bug with strassenMultiply in which using it for rotation and/or projection causes the screen to be entirely blank. For now I'm just using the naive matrix multiplication method as a substitute.
+
+My next two goals are to fix the bug with strassenMultiply and clean up the code (by removing redundant/duplicated code, improving readability, and adding more comments throughout the files). After that I'll essentially be finished with the project.
