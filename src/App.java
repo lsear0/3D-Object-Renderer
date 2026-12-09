@@ -9,13 +9,13 @@ import javax.swing.JFrame;
 
 public class App extends Canvas implements Runnable {
     // Higher pixel scale = more pixelated
-    private final int pixelScale = 4;
+    private final int pixelScale = 1;
 
     // What color to draw the cube in
     private final int color = 0xFFFFFF;
 
     // How fast the cube rotates
-    private final float rotationSpeed = 1.0f;
+    private final float rotationSpeed = 1.5f;
 
     // Window dimensions
     private final int windowWidth = 600;

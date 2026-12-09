@@ -67,3 +67,8 @@ Entry 7 - 12/8
 I finally have a 3D rotating cube on screen! I spent today mostly fixing bugs with the program (of which there were many). The only major remaining bug is an unknown bug with strassenMultiply in which using it for rotation and/or projection causes the screen to be entirely blank. For now I'm just using the naive matrix multiplication method as a substitute.
 
 My next two goals are to fix the bug with strassenMultiply and clean up the code (by removing redundant/duplicated code, improving readability, and adding more comments throughout the files). After that I'll essentially be finished with the project.
+
+
+Entry 8 - 12/9
+
+The project is now complete. I fixed the bug in strassenMultiply (it was a small typo which caused incorrect results when multiplying rectangular matrices). I also refactored the entire project by adding comments, removing redundant/ugly code, adding new helper functions, etc. meaning it's now in a state I feel comfortable submitting (I would feel bad for whoever is grading my work otherwise).
