@@ -2,6 +2,7 @@ package src;
 import java.util.List;
 
 public class Mesh {
+    // A mesh is just a group of triangles, which we can track using a list
     protected List<Triangle> list;
 
     public Mesh() {}

@@ -11,39 +11,34 @@ public class Triangle {
         this.p3 = p3;
     }
 
+    // Getters
     public Point getP1() { return p1; }
-    public void setP1(Point p1) { this.p1 = p1; }
-    public void setP1(Matrix m) {
-        if (p1 == null) {
-            p1 = new Point(0, 0, 0);
-        }
-        p1.set(0, 0, m.get(0, 0));
-        p1.set(1, 0, m.get(1, 0));
-        p1.set(2, 0, m.get(2, 0));
-        p1.set(3, 0, m.get(3, 0));
-    }
-
     public Point getP2() { return p2; }
-    public void setP2(Point p2) { this.p2 = p2; }
-    public void setP2(Matrix m) {
-        if (p2 == null) {
-            p2 = new Point(0, 0, 0);
-        }
-        p2.set(0, 0, m.get(0, 0));
-        p2.set(1, 0, m.get(1, 0));
-        p2.set(2, 0, m.get(2, 0));
-        p2.set(3, 0, m.get(3, 0));
+    public Point getP3() { return p3; }
+    public Point[] getPoints() { return new Point[]{p1, p2, p3}; }
+
+    // Copiers
+    public Point copyPoint(Point p) {
+        Point pCopy = new Point(p.getX(), p.getY(), p.getZ());
+        return pCopy;
+    }
+    public Point[] copyPoints() {
+         return new Point[]{copyPoint(p1), copyPoint(p2), copyPoint(p3)}; 
     }
 
-    public Point getP3() { return p3; }
-    public void setP3(Point p3) { this.p3 = p3; }
-    public void setP3(Matrix m) {
-        if (p3 == null) {
-            p3 = new Point(0, 0, 0);
+    // Unified setter (unused)
+    public void set(Point p, Matrix m) {
+        // Note that m doesn't need to be a 1x4 matrix, it just needs to contain a 1x4 submatrix (design choice)
+        if (m == null || m.length() < 4) {
+            return;
         }
-        p3.set(0, 0, m.get(0, 0));
-        p3.set(1, 0, m.get(1, 0));
-        p3.set(2, 0, m.get(2, 0));
-        p3.set(3, 0, m.get(3, 0));
+
+        if (p == null) {
+            p = new Point(0, 0, 0);
+        }
+        p.setX(m.get(0, 0));
+        p.setY(m.get(1, 0));
+        p.setZ(m.get(2, 0));
+        p.setW(m.get(3, 0));
     }
 }
