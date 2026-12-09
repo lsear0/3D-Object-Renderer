@@ -17,6 +17,16 @@ public class App extends Canvas implements Runnable {
     // How fast the cube rotates
     private final float rotationSpeed = 1.5f;
 
+    // The side length of the cube
+    private final float scale = 1.0f;
+
+    // Cube
+    private final Cube cube = new Cube(scale);
+    private final List<Triangle> list = cube.getTriangles();
+
+    // Matrix operator
+    private final MatrixOperator op = new MatrixOperator();
+
     // Window dimensions
     private final int windowWidth = 600;
     private final int windowHeight = 400;
@@ -35,11 +45,11 @@ public class App extends Canvas implements Runnable {
     private final float[] zBuffer = new float[renderWidth * renderHeight];
 
     // Render distance, field of view, and aspect ratio
-    private final float fNear = 0.1f;
-    private final float fFar = 1000.0f;
-    private final float fFov = 90.0f;
-    private final float fFovRad = 1.0f / (float) Math.tan(fFov * 0.5f / 180.0f * Math.PI);
-    private final float fAspectRatio = (float) renderHeight / (float) renderWidth;
+    private final float near = 0.1f;
+    private final float far = 1000.0f;
+    private final float fov = 90.0f;
+    private final float fovRadians = 1.0f / (float) Math.tan(fov * 0.5f / 180.0f * Math.PI);
+    private final float aspectRatio = (float) renderHeight / (float) renderWidth;
 
     // Projection matrix
     private final Matrix projectionMatrix = new Matrix(4, 4);
@@ -50,10 +60,10 @@ public class App extends Canvas implements Runnable {
 
     public App() {
         // Initialize projection matrix
-        projectionMatrix.set(0, 0, fAspectRatio * fFovRad);
-        projectionMatrix.set(1, 1, fFovRad);
-        projectionMatrix.set(2, 2, fFar / (fFar - fNear));
-        projectionMatrix.set(2, 3, (-fFar * fNear) / (fFar - fNear));
+        projectionMatrix.set(0, 0, aspectRatio * fovRadians);
+        projectionMatrix.set(1, 1, fovRadians);
+        projectionMatrix.set(2, 2, far / (far - near));
+        projectionMatrix.set(2, 3, (-far * near) / (far - near));
         projectionMatrix.set(3, 2, 1.0f);
         projectionMatrix.set(3, 3, 0.0f);
 
@@ -112,11 +122,6 @@ public class App extends Canvas implements Runnable {
         xRotation.set(2, 2, (float) Math.cos(theta * 0.5f));
         xRotation.set(3, 3, 1.0f);
 
-        MatrixOperator op = new MatrixOperator();
-
-        Cube cube = new Cube();
-        List<Triangle> list = cube.getTriangles();
-        
         for (Triangle triangle : list) {
 
             // Rotation

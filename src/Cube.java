@@ -4,17 +4,22 @@ import java.util.ArrayList;
 
 public class Cube extends Mesh {
     
-    public Cube() {
+    public Cube(float scale) {
         // Points
-        Point p1 = new Point(0, 0, 0); // Left bottom front
-        Point p2 = new Point(0, 0, 1); // Left bottom back
-        Point p3 = new Point(0, 1, 0); // Left top front
-        Point p4 = new Point(0, 1, 1); // Left top back
+        Point p1 = new Point(-0.5f, -0.5f, -0.5f); // Left bottom front
+        Point p2 = new Point(-0.5f, -0.5f, 0.5f); // Left bottom back
+        Point p3 = new Point(-0.5f, 0.5f, -0.5f); // Left top front
+        Point p4 = new Point(-0.5f, 0.5f, 0.5f); // Left top back
         
-        Point p5 = new Point(1, 0, 0); // Right bottom front
-        Point p6 = new Point(1, 0, 1); // Right bottom back
-        Point p7 = new Point(1, 1, 0); // Right top front
-        Point p8 = new Point(1, 1, 1); // Right top back
+        Point p5 = new Point(0.5f, -0.5f, -0.5f); // Right bottom front
+        Point p6 = new Point(0.5f, -0.5f, 0.5f); // Right bottom back
+        Point p7 = new Point(0.5f, 0.5f, -0.5f); // Right top front
+        Point p8 = new Point(0.5f, 0.5f, 0.5f); // Right top back
+
+        // Scale points
+        for (Point p : new Point[]{p1, p2, p3, p4, p5, p6, p7, p8}) {
+            p.multiply(scale, scale, scale, 1.0f);
+        }
 
 
         // Triangles
