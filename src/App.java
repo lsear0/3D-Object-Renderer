@@ -160,32 +160,67 @@ public class App extends Canvas implements Runnable {
             }
 
 
-            // Projection
-            Triangle projectedTriangle = new Triangle(
-                translatedTriangle.copyPoint(translatedTriangle.getP1()), 
-                translatedTriangle.copyPoint(translatedTriangle.getP2()), 
-                translatedTriangle.copyPoint(translatedTriangle.getP3())
+            // Hidden surface removal
+            Matrix line1 = new Matrix(new float[][]{{
+                translatedTriangle.getP2().getX() - translatedTriangle.getP1().getX(),
+                translatedTriangle.getP2().getY() - translatedTriangle.getP1().getY(),
+                translatedTriangle.getP2().getZ() - translatedTriangle.getP1().getZ(),
+            }});
+
+            Matrix line2 = new Matrix(new float[][]{{
+                translatedTriangle.getP3().getX() - translatedTriangle.getP1().getX(),
+                translatedTriangle.getP3().getY() - translatedTriangle.getP1().getY(),
+                translatedTriangle.getP3().getZ() - translatedTriangle.getP1().getZ(),
+            }});
+
+            Matrix normal = new Matrix(new float[][]{{
+                (line1.get(1, 0) * line2.get(2, 0)) - (line1.get(2, 0) * line2.get(1, 0)),
+                (line1.get(2, 0) * line2.get(0, 0)) - (line1.get(0, 0) * line2.get(2, 0)),
+                (line1.get(0, 0) * line2.get(1, 0)) - (line1.get(1, 0) * line2.get(0, 0))
+            }});
+
+            float l = (float) Math.sqrt(
+                normal.get(0, 0) * normal.get(0, 0) + 
+                normal.get(1, 0) * normal.get(1, 0) + 
+                normal.get(2, 0) * normal.get(2, 0)
             );
 
-            for (Point p : projectedTriangle.getPoints()) {
-                Matrix projectedPoint = op.strassenMultiply(p, projectionMatrix);
-                p.setX(projectedPoint.get(0, 0));
-                p.setY(projectedPoint.get(1, 0));
-                p.setZ(projectedPoint.get(2, 0));
-                p.setW(projectedPoint.get(3, 0));
+            normal.set(0, 0, normal.get(0, 0) / l);
+            normal.set(1, 0, normal.get(1, 0) / l);
+            normal.set(2, 0, normal.get(2, 0) / l);
 
-                // Divide by w (to create the illusion of depth)
-                float w = p.getW();
-                p.divide(w, w, w, 1.0f);
 
-                // Shift into view
-                p.add(1.0f, 1.0f, 0.0f, 0.0f);
+            // Projection
+            if (normal.get(0, 0) * translatedTriangle.getP1().getX() + 
+                normal.get(1, 0) * translatedTriangle.getP1().getY() + 
+                normal.get(2, 0) * translatedTriangle.getP1().getZ() < 0.0f)
+            {
+                Triangle projectedTriangle = new Triangle(
+                    translatedTriangle.copyPoint(translatedTriangle.getP1()), 
+                    translatedTriangle.copyPoint(translatedTriangle.getP2()), 
+                    translatedTriangle.copyPoint(translatedTriangle.getP3())
+                );
 
-                // Scale into view
-                p.multiply(0.5f * (float) renderWidth, 0.5f * (float) renderHeight, 1.0f, 1.0f);
+                for (Point p : projectedTriangle.getPoints()) {
+                    Matrix projectedPoint = op.strassenMultiply(p, projectionMatrix);
+                    p.setX(projectedPoint.get(0, 0));
+                    p.setY(projectedPoint.get(1, 0));
+                    p.setZ(projectedPoint.get(2, 0));
+                    p.setW(projectedPoint.get(3, 0));
+
+                    // Divide by w (to create the illusion of depth)
+                    float w = p.getW();
+                    p.divide(w, w, w, 1.0f);
+
+                    // Shift into view
+                    p.add(1.0f, 1.0f, 0.0f, 0.0f);
+
+                    // Scale into view
+                    p.multiply(0.5f * (float) renderWidth, 0.5f * (float) renderHeight, 1.0f, 1.0f);
+                }
+
+                drawTriangle(projectedTriangle);
             }
-
-            drawTriangle(projectedTriangle);
         }
     }
 
