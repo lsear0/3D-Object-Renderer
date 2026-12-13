@@ -1,5 +1,6 @@
 package src;
 
+import java.awt.Color;
 import java.util.ArrayList;
 
 public class Cube extends Mesh {
@@ -26,22 +27,22 @@ public class Cube extends Mesh {
         list = new ArrayList<Triangle>();
 
         // Points are assigned in clockwise order
-        list.add(new Triangle(p1, p3, p7)); // Front face upper-left
-        list.add(new Triangle(p1, p7, p5)); // Front face lower-right
+        list.add(new Triangle(p1, p3, p7, Color.red)); // Front face upper-left
+        list.add(new Triangle(p1, p7, p5, Color.red)); // Front face lower-right
 
-        list.add(new Triangle(p2, p4, p3)); // Left face upper-left
-        list.add(new Triangle(p2, p3, p1)); // Left face lower-right
+        list.add(new Triangle(p2, p4, p3, Color.green)); // Left face upper-left
+        list.add(new Triangle(p2, p3, p1, Color.green)); // Left face lower-right
 
-        list.add(new Triangle(p6, p8, p4)); // Back face upper-left
-        list.add(new Triangle(p6, p4, p2)); // Back face lower-right
+        list.add(new Triangle(p6, p8, p4, Color.blue)); // Back face upper-left
+        list.add(new Triangle(p6, p4, p2, Color.blue)); // Back face lower-right
 
-        list.add(new Triangle(p5, p7, p8)); // Right face upper-left
-        list.add(new Triangle(p5, p8, p6)); // Right face lower-right
+        list.add(new Triangle(p5, p7, p8, Color.orange)); // Right face upper-left
+        list.add(new Triangle(p5, p8, p6, Color.orange)); // Right face lower-right
 
-        list.add(new Triangle(p1, p5, p6)); // Bottom face upper-left
-        list.add(new Triangle(p1, p6, p2)); // Bottom face lower-right
+        list.add(new Triangle(p1, p5, p6, Color.yellow)); // Bottom face upper-left
+        list.add(new Triangle(p1, p6, p2, Color.yellow)); // Bottom face lower-right
 
-        list.add(new Triangle(p3, p4, p8)); // Top face upper-left
-        list.add(new Triangle(p3, p8, p7)); // Top face lower-right
+        list.add(new Triangle(p3, p4, p8, Color.pink)); // Top face upper-left
+        list.add(new Triangle(p3, p8, p7, Color.pink)); // Top face lower-right
     }
 }

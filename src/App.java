@@ -228,6 +228,8 @@ public class App extends Canvas implements Runnable {
         drawLine(t.getP1(), t.getP2());
         drawLine(t.getP2(), t.getP3());
         drawLine(t.getP3(), t.getP1());
+
+        fillTriangle(t, Color.white);
     }
 
     // Draw a line via Bresenham's line algorithm
@@ -261,6 +263,31 @@ public class App extends Canvas implements Runnable {
                 y1 += sy;
             }
         }
+    }
+
+    private void fillTriangle(Triangle t, Color color) {
+        Point p1 = t.getP1();
+        Point p2 = t.getP2();
+        Point p3 = t.getP3();
+
+        int minY = (int) Math.min(p1.getY(), Math.min(p2.getY(), p3.getY()));
+        int maxY = (int) Math.max(p1.getY(), Math.max(p2.getY(), p3.getY())) + 1;
+        int minX = (int) Math.min(p1.getX(), Math.min(p2.getX(), p3.getX()));
+        int maxX = (int) Math.max(p1.getX(), Math.max(p2.getX(), p3.getX())) + 1;
+
+        for (int i = minY; i <= maxY; i++) {
+            for (int j = minX; j <= maxX; j++) {
+                Point p = new Point(j, i, 0.0f);
+
+                if (isInTriangle(p, t)) {
+                    pixels[i * renderWidth + j] = color.getRGB();
+                }
+            }
+        }
+    }
+
+    private boolean isInTriangle(Point p, Triangle t) {
+        return false;
     }
 
     public static void main(String[] args) {
