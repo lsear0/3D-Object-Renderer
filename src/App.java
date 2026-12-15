@@ -11,9 +11,6 @@ public class App extends Canvas implements Runnable {
     // Higher pixel scale = more pixelated
     private final int pixelScale = 1;
 
-    // What color to draw the cube in
-    private final int color = 0xFFFFFF;
-
     // How fast the cube rotates
     private final float rotationSpeed = 1.5f;
 
@@ -160,41 +157,59 @@ public class App extends Canvas implements Runnable {
             }
 
 
-            // Hidden surface removal
-            Matrix line1 = new Matrix(new float[][]{{
+            // Intra-mesh hidden surface removal
+            Point line1 = new Point(
                 translatedTriangle.getP2().getX() - translatedTriangle.getP1().getX(),
                 translatedTriangle.getP2().getY() - translatedTriangle.getP1().getY(),
-                translatedTriangle.getP2().getZ() - translatedTriangle.getP1().getZ(),
-            }});
-
-            Matrix line2 = new Matrix(new float[][]{{
-                translatedTriangle.getP3().getX() - translatedTriangle.getP1().getX(),
-                translatedTriangle.getP3().getY() - translatedTriangle.getP1().getY(),
-                translatedTriangle.getP3().getZ() - translatedTriangle.getP1().getZ(),
-            }});
-
-            Matrix normal = new Matrix(new float[][]{{
-                (line1.get(1, 0) * line2.get(2, 0)) - (line1.get(2, 0) * line2.get(1, 0)),
-                (line1.get(2, 0) * line2.get(0, 0)) - (line1.get(0, 0) * line2.get(2, 0)),
-                (line1.get(0, 0) * line2.get(1, 0)) - (line1.get(1, 0) * line2.get(0, 0))
-            }});
-
-            float l = (float) Math.sqrt(
-                normal.get(0, 0) * normal.get(0, 0) + 
-                normal.get(1, 0) * normal.get(1, 0) + 
-                normal.get(2, 0) * normal.get(2, 0)
+                translatedTriangle.getP2().getZ() - translatedTriangle.getP1().getZ()
             );
 
-            normal.set(0, 0, normal.get(0, 0) / l);
-            normal.set(1, 0, normal.get(1, 0) / l);
-            normal.set(2, 0, normal.get(2, 0) / l);
+            Point line2 = new Point(
+                translatedTriangle.getP3().getX() - translatedTriangle.getP1().getX(),
+                translatedTriangle.getP3().getY() - translatedTriangle.getP1().getY(),
+                translatedTriangle.getP3().getZ() - translatedTriangle.getP1().getZ()
+            );
+
+            Point normal = new Point(
+                line1.getY() * line2.getZ() - line1.getZ() * line2.getY(),
+                line1.getZ() * line2.getX() - line1.getX() * line2.getZ(),
+                line1.getX() * line2.getY() - line1.getY() * line2.getX()
+            );
+
+            float l1 = (float) Math.sqrt(
+                normal.getX() * normal.getX() + 
+                normal.getY() * normal.getY() + 
+                normal.getZ() * normal.getZ()
+            );
+
+            normal.divide(l1, l1, l1, 1.0f);
 
 
-            // Projection
-            if (normal.get(0, 0) * translatedTriangle.getP1().getX() + 
-                normal.get(1, 0) * translatedTriangle.getP1().getY() + 
-                normal.get(2, 0) * translatedTriangle.getP1().getZ() < 0.0f)
+            // Draw triangle on screen
+            if (normal.getX() * translatedTriangle.getP1().getX() + 
+                normal.getY() * translatedTriangle.getP1().getY() + 
+                normal.getZ() * translatedTriangle.getP1().getZ() < 0.0f)
             {
+
+                // Shading
+                Point light = new Point(0.0f, 0.0f, -1.0f); // light direction (shading)
+
+                float l2 = (float) Math.sqrt(
+                    light.getX() * light.getX() + 
+                    light.getY() * light.getY() + 
+                    light.getZ() * light.getZ()
+                );
+
+                light.divide(l2, l2, l2, 1.0f);
+
+                float dotProduct = normal.getX() * light.getX() + 
+                                    normal.getY() * light.getY() + 
+                                    normal.getZ() * light.getZ();
+
+                Color color = shadeTriangle(dotProduct);
+
+
+                // Projection
                 Triangle projectedTriangle = new Triangle(
                     translatedTriangle.copyPoint(translatedTriangle.getP1()), 
                     translatedTriangle.copyPoint(translatedTriangle.getP2()), 
@@ -219,52 +234,12 @@ public class App extends Canvas implements Runnable {
                     p.multiply(0.5f * (float) renderWidth, 0.5f * (float) renderHeight, 1.0f, 1.0f);
                 }
 
-                drawTriangle(projectedTriangle, triangle.getColor());
+                fillTriangle(projectedTriangle, color);
             }
         }
     }
 
-    private void drawTriangle(Triangle t, Color color) {
-        drawLine(t.getP1(), t.getP2());
-        drawLine(t.getP2(), t.getP3());
-        drawLine(t.getP3(), t.getP1());
-
-        fillTriangle(t, color);
-    }
-
-    // Draw a line via Bresenham's line algorithm
-    private void drawLine(Point p1, Point p2) {
-        int x1 = (int) p1.getX();
-        int x2 = (int) p2.getX();
-        int y1 = (int) p1.getY();
-        int y2 = (int) p2.getY();
-
-        int dx = Math.abs(x1 - x2); // Change in x
-        int dy = Math.abs(y1 - y2); // Change in y
-        int sx = x1 < x2 ? 1 : -1; // Direction from x1 to x2
-        int sy = y1 < y2 ? 1 : -1; // Direction from y1 to y2
-        int err = dx - dy; // Error (tracks drift from true line)
-
-        while (true) {
-            if (x1 >= 0 && x1 < renderWidth && y1 >= 0 && y1 < renderHeight) {
-                pixels[y1 * renderWidth + x1] = color;
-            }
-            if (x1 == x2 && y1 == y2) { // End condition
-                break;
-            }
-
-            int e2 = 2 * err; // Multiply error by 2 to remove fractions
-            if (e2 > -dy) {
-                err -= dy;
-                x1 += sx;
-            }
-            if (e2 < dx) {
-                err += dx;
-                y1 += sy;
-            }
-        }
-    }
-
+    // Colors in a triangle on screen
     private void fillTriangle(Triangle t, Color color) {
         Point p1 = t.getP1();
         Point p2 = t.getP2();
@@ -290,6 +265,7 @@ public class App extends Canvas implements Runnable {
         }
     }
 
+    // Used to tell if a point (x, y) is located inside a triangle
     private boolean isInTriangle(float x, float y, Triangle t) {
         float s1 = edgeFunction(t.getP1(), t.getP2(), x, y);
         float s2 = edgeFunction(t.getP2(), t.getP3(), x, y);
@@ -299,9 +275,16 @@ public class App extends Canvas implements Runnable {
                 (s1 <= 0.0f && s2 <= 0.0f && s3 <= 0.0f);
     }
 
+    // Used to tell which side of a line a point is on
     private float edgeFunction(Point a, Point b, float px, float py) {
         return (px - a.getX()) * (b.getY() - a.getY()) - 
                 (py - a.getY()) * (b.getX() - a.getX());
+    }
+
+    private Color shadeTriangle(float dotProduct) {
+        int rgb = (int) (dotProduct * 255.0f);
+        rgb = Math.clamp(rgb, 0, 255);
+        return new Color(rgb, rgb, rgb);
     }
 
     public static void main(String[] args) {
@@ -318,3 +301,47 @@ public class App extends Canvas implements Runnable {
         canvas.start();
     }
 }
+
+/*
+// Draw the outline of a triangle
+private void drawTriangle(Triangle t, Color color) {
+    drawLine(t.getP1(), t.getP2());
+    drawLine(t.getP2(), t.getP3());
+    drawLine(t.getP3(), t.getP1());
+
+    fillTriangle(t, color);
+}
+
+// Draw a line via Bresenham's line algorithm
+private void drawLine(Point p1, Point p2) {
+    int x1 = (int) p1.getX();
+    int x2 = (int) p2.getX();
+    int y1 = (int) p1.getY();
+    int y2 = (int) p2.getY();
+
+    int dx = Math.abs(x1 - x2); // Change in x
+    int dy = Math.abs(y1 - y2); // Change in y
+    int sx = x1 < x2 ? 1 : -1; // Direction from x1 to x2
+    int sy = y1 < y2 ? 1 : -1; // Direction from y1 to y2
+    int err = dx - dy; // Error (tracks drift from true line)
+
+    while (true) {
+        if (x1 >= 0 && x1 < renderWidth && y1 >= 0 && y1 < renderHeight) {
+            pixels[y1 * renderWidth + x1] = color;
+        }
+        if (x1 == x2 && y1 == y2) { // End condition
+            break;
+        }
+
+        int e2 = 2 * err; // Multiply error by 2 to remove fractions
+        if (e2 > -dy) {
+            err -= dy;
+            x1 += sx;
+        }
+        if (e2 < dx) {
+            err += dx;
+            y1 += sy;
+        }
+    }
+}
+*/
