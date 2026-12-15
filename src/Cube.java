@@ -27,22 +27,22 @@ public class Cube extends Mesh {
         list = new ArrayList<Triangle>();
 
         // Points are assigned in clockwise order
-        list.add(new Triangle(p1, p3, p7, Color.red)); // Front face upper-left
-        list.add(new Triangle(p1, p7, p5, Color.red)); // Front face lower-right
+        list.add(new Triangle(p1, p3, p7, Color.white)); // Front face upper-left
+        list.add(new Triangle(p1, p7, p5, Color.white)); // Front face lower-right
 
-        list.add(new Triangle(p2, p4, p3, Color.green)); // Left face upper-left
-        list.add(new Triangle(p2, p3, p1, Color.green)); // Left face lower-right
+        list.add(new Triangle(p2, p4, p3, Color.white)); // Left face upper-left
+        list.add(new Triangle(p2, p3, p1, Color.white)); // Left face lower-right
 
-        list.add(new Triangle(p6, p8, p4, Color.blue)); // Back face upper-left
-        list.add(new Triangle(p6, p4, p2, Color.blue)); // Back face lower-right
+        list.add(new Triangle(p6, p8, p4, Color.white)); // Back face upper-left
+        list.add(new Triangle(p6, p4, p2, Color.white)); // Back face lower-right
 
-        list.add(new Triangle(p5, p7, p8, Color.orange)); // Right face upper-left
-        list.add(new Triangle(p5, p8, p6, Color.orange)); // Right face lower-right
+        list.add(new Triangle(p5, p7, p8, Color.white)); // Right face upper-left
+        list.add(new Triangle(p5, p8, p6, Color.white)); // Right face lower-right
 
-        list.add(new Triangle(p1, p5, p6, Color.yellow)); // Bottom face upper-left
-        list.add(new Triangle(p1, p6, p2, Color.yellow)); // Bottom face lower-right
+        list.add(new Triangle(p1, p5, p6, Color.white)); // Bottom face upper-left
+        list.add(new Triangle(p1, p6, p2, Color.white)); // Bottom face lower-right
 
-        list.add(new Triangle(p3, p4, p8, Color.pink)); // Top face upper-left
-        list.add(new Triangle(p3, p8, p7, Color.pink)); // Top face lower-right
+        list.add(new Triangle(p3, p4, p8, Color.white)); // Top face upper-left
+        list.add(new Triangle(p3, p8, p7, Color.white)); // Top face lower-right
     }
 }

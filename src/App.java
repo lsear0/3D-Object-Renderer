@@ -219,17 +219,17 @@ public class App extends Canvas implements Runnable {
                     p.multiply(0.5f * (float) renderWidth, 0.5f * (float) renderHeight, 1.0f, 1.0f);
                 }
 
-                drawTriangle(projectedTriangle);
+                drawTriangle(projectedTriangle, triangle.getColor());
             }
         }
     }
 
-    private void drawTriangle(Triangle t) {
+    private void drawTriangle(Triangle t, Color color) {
         drawLine(t.getP1(), t.getP2());
         drawLine(t.getP2(), t.getP3());
         drawLine(t.getP3(), t.getP1());
 
-        fillTriangle(t, Color.white);
+        fillTriangle(t, color);
     }
 
     // Draw a line via Bresenham's line algorithm
@@ -275,19 +275,33 @@ public class App extends Canvas implements Runnable {
         int minX = (int) Math.min(p1.getX(), Math.min(p2.getX(), p3.getX()));
         int maxX = (int) Math.max(p1.getX(), Math.max(p2.getX(), p3.getX())) + 1;
 
+        // Clamp values so they aren't out of bounds
+        minY = Math.max(minY, 0);
+        maxY = Math.min(maxY, renderHeight - 1);
+        minX = Math.max(minX, 0);
+        maxX = Math.min(maxX, renderWidth - 1);
+
         for (int i = minY; i <= maxY; i++) {
             for (int j = minX; j <= maxX; j++) {
-                Point p = new Point(j, i, 0.0f);
-
-                if (isInTriangle(p, t)) {
+                if (isInTriangle(j + 0.5f, i + 0.5f, t)) {
                     pixels[i * renderWidth + j] = color.getRGB();
                 }
             }
         }
     }
 
-    private boolean isInTriangle(Point p, Triangle t) {
-        return false;
+    private boolean isInTriangle(float x, float y, Triangle t) {
+        float s1 = edgeFunction(t.getP1(), t.getP2(), x, y);
+        float s2 = edgeFunction(t.getP2(), t.getP3(), x, y);
+        float s3 = edgeFunction(t.getP3(), t.getP1(), x, y);
+        
+        return (s1 >= 0.0f && s2 >= 0.0f && s3 >= 0.0f) || 
+                (s1 <= 0.0f && s2 <= 0.0f && s3 <= 0.0f);
+    }
+
+    private float edgeFunction(Point a, Point b, float px, float py) {
+        return (px - a.getX()) * (b.getY() - a.getY()) - 
+                (py - a.getY()) * (b.getX() - a.getX());
     }
 
     public static void main(String[] args) {
