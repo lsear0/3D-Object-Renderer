@@ -4,6 +4,7 @@ import java.awt.*;
 import java.awt.image.BufferStrategy;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
+import java.util.ArrayList;
 import java.util.List;
 import javax.swing.JFrame;
 
@@ -12,7 +13,7 @@ public class App extends Canvas implements Runnable {
     private final int pixelScale = 1;
 
     // How fast the cube rotates
-    private final float rotationSpeed = 1.5f;
+    private final float rotationSpeed = 3.0f;
 
     // The side length of the cube
     private final float scale = 1.0f;
@@ -38,9 +39,6 @@ public class App extends Canvas implements Runnable {
     // Color buffer
     private final int[] pixels = ((DataBufferInt) frame.getRaster().getDataBuffer()).getData();
 
-    // Depth buffer
-    private final float[] zBuffer = new float[renderWidth * renderHeight];
-
     // Render distance, field of view, and aspect ratio
     private final float near = 0.1f;
     private final float far = 1000.0f;
@@ -64,6 +62,10 @@ public class App extends Canvas implements Runnable {
         projectionMatrix.set(3, 2, 1.0f);
         projectionMatrix.set(3, 3, 0.0f);
 
+        // Hidden surface removal demo
+        Cube smallCube = new Cube(scale * 0.5f);
+        list.addAll(smallCube.getTriangles());
+
         setPreferredSize(new Dimension(windowWidth, windowHeight));
     }
 
@@ -84,9 +86,8 @@ public class App extends Canvas implements Runnable {
             // Update elapsed time
             timeInSeconds = System.nanoTime() / (float) 1_000_000_000;
 
-            // Clear buffers
-            java.util.Arrays.fill(pixels, 0x000000);
-            java.util.Arrays.fill(zBuffer, Float.POSITIVE_INFINITY);
+            // Reset colors
+            java.util.Arrays.fill(pixels, Color.black.getRGB());
 
             // Render one frame
             renderScene(timeInSeconds);
@@ -119,6 +120,7 @@ public class App extends Canvas implements Runnable {
         xRotation.set(2, 2, (float) Math.cos(theta * 0.5f));
         xRotation.set(3, 3, 1.0f);
 
+        List<Triangle> projectedTriangles = new ArrayList<>();
         for (Triangle triangle : list) {
 
             // Rotation
@@ -234,30 +236,37 @@ public class App extends Canvas implements Runnable {
                     p.multiply(0.5f * (float) renderWidth, 0.5f * (float) renderHeight, 1.0f, 1.0f);
                 }
 
-                fillTriangle(projectedTriangle, color);
+                projectedTriangle.setColor(color);
+                projectedTriangles.add(projectedTriangle);
+
+                // fillTriangle(projectedTriangle, projectedTriangle.getColor(), 0, 0, renderWidth, renderHeight);
             }
         }
+
+        // Hidden surface removal
+        warnockHSR(0, 0, renderWidth, renderHeight, projectedTriangles);
     }
 
     // Colors in a triangle on screen
-    private void fillTriangle(Triangle t, Color color) {
+    private void fillTriangle(Triangle t, Color color, 
+                                int minX, int minY, int maxX, int maxY) {
         Point p1 = t.getP1();
         Point p2 = t.getP2();
         Point p3 = t.getP3();
 
-        int minY = (int) Math.min(p1.getY(), Math.min(p2.getY(), p3.getY()));
-        int maxY = (int) Math.max(p1.getY(), Math.max(p2.getY(), p3.getY())) + 1;
-        int minX = (int) Math.min(p1.getX(), Math.min(p2.getX(), p3.getX()));
-        int maxX = (int) Math.max(p1.getX(), Math.max(p2.getX(), p3.getX())) + 1;
+        int triangleMinX = (int) Math.min(p1.getX(), Math.min(p2.getX(), p3.getX()));
+        int triangleMaxX = (int) Math.max(p1.getX(), Math.max(p2.getX(), p3.getX())) + 1;
+        int triangleMinY = (int) Math.min(p1.getY(), Math.min(p2.getY(), p3.getY()));
+        int triangleMaxY = (int) Math.max(p1.getY(), Math.max(p2.getY(), p3.getY())) + 1;
 
         // Clamp values so they aren't out of bounds
-        minY = Math.max(minY, 0);
-        maxY = Math.min(maxY, renderHeight - 1);
-        minX = Math.max(minX, 0);
-        maxX = Math.min(maxX, renderWidth - 1);
+        triangleMinX = Math.max(triangleMinX, minX);
+        triangleMaxX = Math.min(triangleMaxX, maxX - 1);
+        triangleMinY = Math.max(triangleMinY, minY);
+        triangleMaxY = Math.min(triangleMaxY, maxY - 1);
 
-        for (int i = minY; i <= maxY; i++) {
-            for (int j = minX; j <= maxX; j++) {
+        for (int i = triangleMinY; i <= triangleMaxY; i++) {
+            for (int j = triangleMinX; j <= triangleMaxX; j++) {
                 if (isInTriangle(j + 0.5f, i + 0.5f, t)) {
                     pixels[i * renderWidth + j] = color.getRGB();
                 }
@@ -285,6 +294,130 @@ public class App extends Canvas implements Runnable {
         int rgb = (int) (dotProduct * 255.0f);
         rgb = Math.clamp(rgb, 0, 255);
         return new Color(rgb, rgb, rgb);
+    }
+
+    // Use Warnock's algorithm to remove hidden surfaces
+    private void warnockHSR(int minX, int minY, int maxX, int maxY, List<Triangle> triangles) {
+        // Handle invalid inputs
+        if (minX >= maxX || minY >= maxY) {
+            return;
+        }
+
+        // Add triangles partially or fully inside region
+        List<Triangle> candidates = new ArrayList<>();
+        for (Triangle t : triangles) {
+            Point p1 = t.getP1();
+            Point p2 = t.getP2();
+            Point p3 = t.getP3();
+
+            float left = Math.min(p1.getX(), Math.min(p2.getX(), p3.getX()));
+            float right = Math.max(p1.getX(), Math.max(p2.getX(), p3.getX()));
+            float top = Math.min(p1.getY(), Math.min(p2.getY(), p3.getY()));
+            float bottom = Math.max(p1.getY(), Math.max(p2.getY(), p3.getY()));
+
+            if (right >= minX && left < maxX && bottom >= minY && top < maxY) {
+                candidates.add(t);
+            }
+        }
+
+        // Base case 1: no triangles in region (do nothing)
+        if (candidates.size() == 0) {
+            return;
+        }
+
+        // Base case 2: only one triangle in region
+        if (candidates.size() == 1) {
+            fillTriangle(candidates.get(0), candidates.get(0).getColor(), minX, minY, maxX, maxY);
+            return;
+        }
+
+        // Base case 3: one triangle covers all others
+        for (Triangle t : candidates) {
+            boolean coversRegion = isInTriangle(minX + 0.5f, minY + 0.5f, t) && 
+                                    isInTriangle(minX + 0.5f, maxY - 0.5f, t) && 
+                                    isInTriangle(maxX - 0.5f, minY + 0.5f, t) && 
+                                    isInTriangle(maxX - 0.5f, maxY - 0.5f, t);
+            boolean coversTriangles = isFrontmost(t, candidates, minX, minY, maxX, maxY);
+            if (coversRegion && coversTriangles) {
+                for (int i = minY; i < maxY; i++) {
+                    for (int j = minX; j < maxX; j++) {
+                        pixels[i * renderWidth + j] = t.getColor().getRGB();
+                    }
+                }
+                return;
+            }
+        }
+        
+        // Base case 4: region is one pixel
+        if (maxX - minX == 1 && maxY - minY == 1) {
+            float minDepth = Float.POSITIVE_INFINITY;
+
+            float x = minX + 0.5f;
+            float y = minY + 0.5f;
+
+            for (Triangle t : candidates) {
+                if (!isInTriangle(x, y, t)) {
+                    continue;
+                }
+
+                float depth = getDepth(t, x, y);
+
+                if (depth < minDepth) {
+                    minDepth = depth;
+                    pixels[minY * renderWidth + minX] = t.getColor().getRGB();
+                }
+            }
+
+            return;
+        }
+
+        // Divide region into four quadrants
+        int midX = (minX + maxX) / 2;
+        int midY = (minY + maxY) / 2;
+
+        warnockHSR(minX, minY, midX, midY, candidates); // Upper-left quadrant
+        warnockHSR(midX, minY, maxX, midY, candidates); // Upper-right quadrant
+        warnockHSR(minX, midY, midX, maxY, candidates); // Lower-left quadrant
+        warnockHSR(midX, midY, maxX, maxY, candidates); // Lower-right quadrant
+    }
+
+    private boolean isFrontmost(Triangle t, List<Triangle> candidates, 
+                                float minX, float minY, float maxX, float maxY) {
+        minX += 0.5f;
+        maxX -= 0.5f;
+        minY += 0.5f;
+        maxY -= 0.5f;
+
+        for (Triangle other : candidates) {
+            if (t == other) {
+                continue;
+            }
+
+            if (getDepth(t, minX, minY) > getDepth(other, minX, minY) || 
+                getDepth(t, minX, maxY) > getDepth(other, minX, maxY) || 
+                getDepth(t, maxX, minY) > getDepth(other, maxX, minY) || 
+                getDepth(t, maxX, maxY) > getDepth(other, maxX, maxY))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    // Get the z-coordinate of a point inside a triangle using barycentric interpolation
+    private float getDepth(Triangle t, float x, float y) {
+        Point p1 = t.getP1();
+        Point p2 = t.getP2();
+        Point p3 = t.getP3();
+
+        float area = edgeFunction(p1, p2, p3.getX(), p3.getY());
+
+        float wA = edgeFunction(p2, p3, x, y) / area;
+        float wB = edgeFunction(p3, p1, x, y) / area;
+        float wC = edgeFunction(p1, p2, x, y) / area;
+
+        return wA * p1.getZ() + wB * p2.getZ() + wC * p3.getZ();
     }
 
     public static void main(String[] args) {
