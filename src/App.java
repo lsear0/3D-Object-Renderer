@@ -120,7 +120,9 @@ public class App extends Canvas implements Runnable {
         xRotation.set(2, 2, (float) Math.cos(theta * 0.5f));
         xRotation.set(3, 3, 1.0f);
 
+        // Store projected triangles for Warnock's algorithm
         List<Triangle> projectedTriangles = new ArrayList<>();
+
         for (Triangle triangle : list) {
 
             // Rotation
@@ -320,18 +322,21 @@ public class App extends Canvas implements Runnable {
             }
         }
 
-        // Base case 1: no triangles in region (do nothing)
+        // Base case 1: No triangles in region
+        // Do nothing
         if (candidates.size() == 0) {
             return;
         }
 
-        // Base case 2: only one triangle in region
+        // Base case 2: Only one triangle in region
+        // Draw the part of the triangle that is in the region
         if (candidates.size() == 1) {
             fillTriangle(candidates.get(0), candidates.get(0).getColor(), minX, minY, maxX, maxY);
             return;
         }
 
-        // Base case 3: one triangle covers all others
+        // Base case 3: One triangle covers all others
+        // Fill the region with that triangle's color
         for (Triangle t : candidates) {
             boolean coversRegion = isInTriangle(minX + 0.5f, minY + 0.5f, t) && 
                                     isInTriangle(minX + 0.5f, maxY - 0.5f, t) && 
@@ -348,7 +353,8 @@ public class App extends Canvas implements Runnable {
             }
         }
         
-        // Base case 4: region is one pixel
+        // Base case 4: Region is one pixel
+        // Decide which triangle's color to set that pixel to (closest triangle wins)
         if (maxX - minX == 1 && maxY - minY == 1) {
             float minDepth = Float.POSITIVE_INFINITY;
 
@@ -381,6 +387,7 @@ public class App extends Canvas implements Runnable {
         warnockHSR(midX, midY, maxX, maxY, candidates); // Lower-right quadrant
     }
 
+    // Returns true if t is in front of every candidate
     private boolean isFrontmost(Triangle t, List<Triangle> candidates, 
                                 float minX, float minY, float maxX, float maxY) {
         minX += 0.5f;
